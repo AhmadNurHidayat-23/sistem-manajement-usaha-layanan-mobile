@@ -26,7 +26,7 @@ Aplikasi mobile berbasis Flutter untuk **SIMAUL (Sistem Manajemen Usaha Layanan)
 
 ## 2. Teknologi yang Digunakan
 
-- **Framework**: [Flutter](https://flutter.dev) (Dart SDK >=3.0)
+- **Framework**: [Flutter](https://flutter.dev) (Dart SDK `^3.9.2`, sesuai `pubspec.yaml`)
 - **Komunikasi Jaringan**: Package `http` untuk permintaan data REST API
 - **Penyimpanan Lokal**: Package `shared_preferences` untuk token sesi dan profil pengguna
 - **Format Tanggal & Angka**: Package `intl` untuk format mata uang Rupiah (`id_ID`) dan penanggalan lokal
