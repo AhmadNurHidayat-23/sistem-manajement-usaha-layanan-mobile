@@ -16,11 +16,11 @@ void main() {
 
     // Should transition to LandingScreen
     expect(find.text('Layanan Perawatan & Servis Terpadu'), findsOneWidget);
-    expect(find.text('Masuk ke Akun'), findsOneWidget);
-    expect(find.text('Jelajahi Katalog Layanan'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Katalog'), findsOneWidget);
 
     // Tap "Masuk ke Akun" to navigate to LoginScreen
-    await tester.tap(find.text('Masuk ke Akun'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
     // Now on LoginScreen

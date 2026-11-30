@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../models/promo_model.dart';
 import '../../../services/api_service.dart';
 import 'widgets/promo_card.dart';
+import '../../../widgets/app_elements.dart';
 
 class PromoScreen extends StatefulWidget {
   final bool isSelectMode;
@@ -71,61 +72,21 @@ class _PromoScreenState extends State<PromoScreen> {
     }
 
     if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 12),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadPromos,
-                child: const Text('Coba Lagi'),
-              ),
-            ],
-          ),
+      return ScrollableCenter(child: ErrorState(message: _errorMessage!, onRetry: _loadPromos));
+    }
+
+    if (_promos.isEmpty) {
+      return const ScrollableCenter(
+        child: EmptyState(
+          icon: Icons.local_offer_outlined,
+          title: 'Belum ada promo aktif saat ini',
+          message: 'Silakan cek kembali secara berkala.',
         ),
       );
     }
 
-    if (_promos.isEmpty) {
-      return ListView(
-        children: const [
-          SizedBox(height: 100),
-          Center(
-            child: Column(
-              children: [
-                Icon(Icons.local_offer_outlined, size: 64, color: AppColors.textSecondary),
-                SizedBox(height: 16),
-                Text(
-                  'Belum ada promo aktif saat ini',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  'Silakan cek kembali secara berkala.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       itemCount: _promos.length,
       itemBuilder: (context, index) {
         final promo = _promos[index];

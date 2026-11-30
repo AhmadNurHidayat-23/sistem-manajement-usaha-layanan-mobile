@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/business_name_formatter.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
 
 class ShiftScheduleView extends StatelessWidget {
   final Map<String, dynamic>? todayShift;
@@ -19,13 +21,10 @@ class ShiftScheduleView extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
-          const Text(
-            'Shift Hari Ini',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-          ),
-          const SizedBox(height: 10),
+          const SectionTitle('Shift Hari Ini'),
+          const SizedBox(height: 14),
           if (todayShift != null)
             _buildShiftCard(
               date: todayShift!['shift_date'] ?? 'Hari Ini',
@@ -36,43 +35,21 @@ class ShiftScheduleView extends StatelessWidget {
               isToday: true,
             )
           else
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.event_busy, color: AppColors.textSecondary, size: 20),
-                  SizedBox(width: 10),
-                  Text('Tidak ada jadwal shift kerja hari ini.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                ],
-              ),
+            const AppCard(
+              child: EmptyState(icon: Icons.event_busy_rounded, title: 'Tidak ada jadwal shift kerja hari ini.'),
             ),
-          const SizedBox(height: 24),
-          const Text(
-            'Jadwal Shift Mendatang',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 28),
+          const SectionTitle('Jadwal Shift Mendatang'),
+          const SizedBox(height: 14),
           if (upcomingShifts.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: const Text('Belum ada jadwal shift mendatang.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            const AppCard(
+              child: EmptyState(icon: Icons.event_note_rounded, title: 'Belum ada jadwal shift mendatang.'),
             )
           else
             ...upcomingShifts.map((s) {
               final item = s as Map<String, dynamic>;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: _buildShiftCard(
                   date: item['shift_date'] ?? '-',
                   startTime: item['start_time'] ?? '-',
@@ -98,70 +75,54 @@ class ShiftScheduleView extends StatelessWidget {
   }) {
     final branchFormatted = BusinessNameFormatter.format(branchName);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isToday ? AppColors.accentBlue : AppColors.border, width: isToday ? 1.5 : 1),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      borderColor: isToday ? AppColors.accentBlue : AppColors.borderSubtle,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: isToday ? AppColors.softBlue : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              Icons.calendar_today_rounded,
-              color: isToday ? AppColors.primaryNavy : AppColors.textSecondary,
-              size: 20,
-            ),
+          IconTile(
+            icon: Icons.calendar_today_rounded,
+            size: 50,
+            color: isToday ? Colors.white : AppColors.primaryNavy,
+            background: isToday ? AppColors.primaryNavy : AppColors.softBlue,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      date,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: isToday ? AppColors.primaryNavy : AppColors.textPrimary,
+                    Expanded(
+                      child: Text(
+                        date,
+                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isToday ? Colors.green.shade50 : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        isToday ? 'Hari Ini' : status.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: isToday ? Colors.green.shade700 : AppColors.textSecondary,
-                        ),
-                      ),
+                    const SizedBox(width: 8),
+                    AppPill(
+                      label: isToday ? 'Hari Ini' : status.toUpperCase(),
+                      color: isToday ? AppColors.textPrimary : AppColors.textSecondary,
+                      background: isToday ? AppColors.successLight : AppColors.borderSubtle,
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
                   'Jam: $startTime - $endTime',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 if (branchFormatted.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 5),
                   Text(
                     branchFormatted,
-                    style: const TextStyle(fontSize: 11, color: AppColors.primaryNavy, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 12, color: AppColors.primaryNavy, fontWeight: FontWeight.w600),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

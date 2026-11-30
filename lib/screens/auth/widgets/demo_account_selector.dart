@@ -9,44 +9,54 @@ class DemoAccountSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Pilih Akun Demo Cepat:',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        const Row(
           children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.person_outline, size: 16),
-              label: const Text('Pelanggan', style: TextStyle(fontSize: 12)),
-              onPressed: () => onSelect('pelanggan@simaul.com', 'password123'),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.border),
-                foregroundColor: AppColors.primaryNavy,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            Expanded(child: Divider()),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Text(
+                'Pilih Akun Demo Cepat',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
               ),
             ),
-            const SizedBox(width: 10),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.badge_outlined, size: 16),
-              label: const Text('Karyawan', style: TextStyle(fontSize: 12)),
-              onPressed: () => onSelect('karyawan@simaul.com', 'password123'),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.border),
-                foregroundColor: AppColors.accentBlue,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: _buildAccount(
+                icon: Icons.person_outline_rounded,
+                label: 'Pelanggan',
+                onPressed: () => onSelect('pelanggan@simaul.com', 'password123'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildAccount(
+                icon: Icons.badge_outlined,
+                label: 'Karyawan',
+                onPressed: () => onSelect('karyawan@simaul.com', 'password123'),
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildAccount({required IconData icon, required String label, required VoidCallback onPressed}) {
+    return OutlinedButton.icon(
+      icon: Icon(icon, size: 18),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      ),
     );
   }
 }

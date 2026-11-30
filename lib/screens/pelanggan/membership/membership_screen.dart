@@ -5,6 +5,8 @@ import '../../../models/membership_model.dart';
 import '../../../services/api_service.dart';
 import 'widgets/membership_summary_card.dart';
 import 'widgets/point_history_card.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
 
 class MembershipScreen extends StatefulWidget {
   const MembershipScreen({super.key});
@@ -70,7 +72,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(response.message.isNotEmpty ? response.message : 'Berhasil mendaftar member!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.success,
         ),
       );
       _loadMembership();
@@ -78,7 +80,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(response.message),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.error,
         ),
       );
     }
@@ -104,34 +106,13 @@ class _MembershipScreenState extends State<MembershipScreen> {
     }
 
     if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 12),
-              Text(
-                _errorMessage!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _loadMembership,
-                child: const Text('Coba Lagi'),
-              ),
-            ],
-          ),
-        ),
-      );
+      return ScrollableCenter(child: ErrorState(message: _errorMessage!, onRetry: _loadMembership));
     }
 
     final txs = _membership?.recentTransactions ?? [];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
         MembershipSummaryCard(
           membership: _membership,
@@ -139,39 +120,25 @@ class _MembershipScreenState extends State<MembershipScreen> {
           isRegistering: _isRegistering,
         ),
         if (_membership != null) ...[
-          const SizedBox(height: 24),
-          const Text(
-            'Riwayat Transaksi Poin',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 28),
+          const SectionTitle('Riwayat Transaksi Poin'),
+          const SizedBox(height: 14),
           if (txs.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: const Center(
-                child: Column(
-                  children: [
-                    Icon(Icons.history, size: 40, color: AppColors.textSecondary),
-                    SizedBox(height: 8),
-                    Text(
-                      'Belum ada riwayat transaksi poin',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-                    ),
-                  ],
-                ),
-              ),
+            const AppCard(
+              child: EmptyState(icon: Icons.history_rounded, title: 'Belum ada riwayat transaksi poin'),
             )
           else
-            ...txs.map((tx) => PointHistoryCard(transaction: tx)),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: [
+                  for (var i = 0; i < txs.length; i++) ...[
+                    if (i > 0) const AppMenuDivider(),
+                    PointHistoryCard(transaction: txs[i]),
+                  ],
+                ],
+              ),
+            ),
         ],
       ],
     );

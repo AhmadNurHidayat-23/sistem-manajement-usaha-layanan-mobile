@@ -12,6 +12,9 @@ import '../tugas/widgets/employee_task_card.dart';
 import '../komisi/widgets/performance_metric_card.dart';
 import '../shift/widgets/shift_info_card.dart';
 import '../shift/widgets/shift_schedule_view.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
+import '../../../widgets/brand_logo.dart';
 
 class DashboardKaryawanScreen extends StatefulWidget {
   const DashboardKaryawanScreen({super.key});
@@ -72,76 +75,88 @@ class _DashboardKaryawanScreenState extends State<DashboardKaryawanScreen> {
       onRefresh: _loadData,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ShiftInfoCard(user: _user, todayShift: todayShift),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             if (_isLoading)
               const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
             else if (_errorMessage != null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    children: [
-                      Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-                      const SizedBox(height: 8),
-                      ElevatedButton(onPressed: _loadData, child: const Text('Coba Lagi')),
-                    ],
-                  ),
-                ),
-              )
+              AppCard(child: ErrorState(message: _errorMessage!, onRetry: _loadData))
             else ...[
               CommissionCard(performance: performance),
-              const SizedBox(height: 20),
-              const Text('Statistik Tugas Hari Ini', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-              const SizedBox(height: 10),
+              const SizedBox(height: 28),
+              const SectionTitle('Statistik Tugas Hari Ini'),
+              const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(child: PerformanceMetricCard(title: 'Jumlah Tugas', value: '${taskStats['total'] ?? 0}', icon: Icons.assignment_outlined, color: AppColors.primary)),
-                  const SizedBox(width: 10),
-                  Expanded(child: PerformanceMetricCard(title: 'Tugas Menunggu', value: '${taskStats['pending'] ?? 0}', icon: Icons.schedule_outlined, color: Colors.orange.shade800)),
+                  Expanded(
+                    child: PerformanceMetricCard(
+                      title: 'Jumlah Tugas',
+                      value: '${taskStats['total'] ?? 0}',
+                      icon: Icons.assignment_outlined,
+                      color: AppColors.primaryNavy,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PerformanceMetricCard(
+                      title: 'Tugas Menunggu',
+                      value: '${taskStats['pending'] ?? 0}',
+                      icon: Icons.schedule_rounded,
+                      color: AppColors.warning,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 children: [
-                  Expanded(child: PerformanceMetricCard(title: 'Sedang Dikerjakan', value: '${taskStats['in_progress'] ?? 0}', icon: Icons.engineering_outlined, color: AppColors.accent)),
-                  const SizedBox(width: 10),
-                  Expanded(child: PerformanceMetricCard(title: 'Tugas Selesai', value: '${taskStats['completed'] ?? 0}', icon: Icons.check_circle_outline, color: Colors.green.shade700)),
+                  Expanded(
+                    child: PerformanceMetricCard(
+                      title: 'Sedang Dikerjakan',
+                      value: '${taskStats['in_progress'] ?? 0}',
+                      icon: Icons.engineering_outlined,
+                      color: AppColors.accentBlue,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PerformanceMetricCard(
+                      title: 'Tugas Selesai',
+                      value: '${taskStats['completed'] ?? 0}',
+                      icon: Icons.check_circle_outline_rounded,
+                      color: AppColors.success,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Antrian Pekerjaan Saya', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                  TextButton(onPressed: () => setState(() => _currentIndex = 1), child: const Text('Lihat Semua')),
-                ],
+              const SizedBox(height: 22),
+              SectionTitle(
+                'Antrian Pekerjaan Saya',
+                trailing: TextButton(
+                  onPressed: () => setState(() => _currentIndex = 1),
+                  child: const Text('Lihat Semua'),
+                ),
               ),
               const SizedBox(height: 8),
               if (_tasks.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFE2E8F0))),
-                  child: const Text('Tidak ada antrian pekerjaan saat ini.', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const AppCard(
+                  child: EmptyState(
+                    icon: Icons.assignment_turned_in_outlined,
+                    title: 'Tidak ada antrian pekerjaan saat ini.',
+                  ),
                 )
               else
                 ListView.separated(
                   shrinkWrap: true,
+                  padding: EdgeInsets.zero,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: _tasks.take(5).length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (_, index) => EmployeeTaskCard(
-                    task: _tasks[index],
-                    onTap: () async {
-                      final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailTugasScreen(task: _tasks[index])));
-                      if (res == true) _loadData();
-                    },
-                  ),
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (_, index) => _buildTaskCard(_tasks[index]),
                 ),
             ],
           ],
@@ -150,22 +165,31 @@ class _DashboardKaryawanScreenState extends State<DashboardKaryawanScreen> {
     );
   }
 
+  Widget _buildTaskCard(EmployeeTaskModel task) {
+    return EmployeeTaskCard(
+      task: task,
+      onTap: () async {
+        final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailTugasScreen(task: task)));
+        if (res == true) _loadData();
+      },
+    );
+  }
+
   Widget _buildTasksView() {
     return RefreshIndicator(
       onRefresh: _loadData,
       child: _tasks.isEmpty
-          ? const Center(child: Text('Tidak ada daftar antrian tugas.'))
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: _tasks.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (_, index) => EmployeeTaskCard(
-                task: _tasks[index],
-                onTap: () async {
-                  final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailTugasScreen(task: _tasks[index])));
-                  if (res == true) _loadData();
-                },
+          ? const ScrollableCenter(
+              child: EmptyState(
+                icon: Icons.assignment_turned_in_outlined,
+                title: 'Tidak ada daftar antrian tugas.',
               ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+              itemCount: _tasks.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (_, index) => _buildTaskCard(_tasks[index]),
             ),
     );
   }
@@ -189,11 +213,22 @@ class _DashboardKaryawanScreenState extends State<DashboardKaryawanScreen> {
     final titles = ['SIMAUL Petugas', 'Antrean & Tugas', 'Jadwal Shift', 'Profil Petugas'];
 
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_currentIndex])),
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Row(
+          children: [
+            if (_currentIndex == 0) ...[
+              const BrandMark(size: 38),
+              const SizedBox(width: 10),
+            ],
+            Flexible(child: Text(titles[_currentIndex], overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      ),
       body: pages[_currentIndex],
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppNavBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+        onSelected: (idx) => setState(() => _currentIndex = idx),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard_rounded), label: 'Dashboard'),
           NavigationDestination(icon: Icon(Icons.assignment_outlined), selectedIcon: Icon(Icons.assignment_rounded), label: 'Tugas'),

@@ -7,6 +7,9 @@ import '../../../services/auth_service.dart';
 import '../../landing/landing_screen.dart';
 import '../membership/membership_screen.dart';
 import 'promo_screen.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
+import '../../../widgets/profile_parts.dart';
 
 class ProfilPelangganScreen extends StatefulWidget {
   const ProfilPelangganScreen({super.key});
@@ -50,104 +53,60 @@ class _ProfilPelangganScreenState extends State<ProfilPelangganScreen> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 36,
-                  backgroundColor: AppColors.softBlue,
-                  child: Text(
-                    (_user?.name.isNotEmpty == true) ? _user!.name[0].toUpperCase() : 'U',
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _user?.name ?? 'Pengguna',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  _user?.email ?? '',
-                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                ),
-                if (_user?.phone != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    _user!.phone!,
-                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
-                  ),
-                ],
-              ],
-            ),
+          ProfileHeader(
+            name: _user?.name ?? 'Pengguna',
+            initial: (_user?.name.isNotEmpty == true) ? _user!.name[0].toUpperCase() : 'U',
+            lines: [
+              _user?.email ?? '',
+              if (_user?.phone != null) _user!.phone!,
+            ],
           ),
-          const SizedBox(height: 16),
-          Card(
+          const SizedBox(height: 20),
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.stars_rounded, color: Colors.amber, size: 28),
-                  title: const Text('Membership & Poin', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  subtitle: Text('${_user?.points ?? 0} Poin Loyalty Aktif', style: const TextStyle(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right),
+                AppMenuRow(
+                  leading: const IconTile(icon: Icons.stars_rounded, color: Colors.amber),
+                  title: 'Membership & Poin',
+                  subtitle: '${_user?.points ?? 0} Poin Loyalty Aktif',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembershipScreen())),
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.local_offer_rounded, color: Colors.orange, size: 24),
-                  title: const Text('Promo & Diskon', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  subtitle: const Text('Katalog kupon & penawaran spesial', style: TextStyle(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right),
+                const AppMenuDivider(),
+                AppMenuRow(
+                  leading: const IconTile(icon: Icons.local_offer_rounded, color: AppColors.warning),
+                  title: 'Promo & Diskon',
+                  subtitle: 'Katalog kupon & penawaran spesial',
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoScreen())),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          Card(
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.link_rounded, color: AppColors.primary),
-                  title: const Text('Host Server Backend', style: TextStyle(fontSize: 14)),
-                  subtitle: Text(ApiEndpoints.baseUrl, style: const TextStyle(fontSize: 11)),
+                AppMenuRow(
+                  leading: const IconTile(icon: Icons.link_rounded),
+                  title: 'Host Server Backend',
+                  subtitle: ApiEndpoints.baseUrl,
                 ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.info_outline, color: AppColors.primary),
-                  title: const Text('Versi Aplikasi', style: TextStyle(fontSize: 14)),
-                  trailing: const Text('v1.0.0', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                const AppMenuDivider(),
+                const AppMenuRow(
+                  leading: IconTile(icon: Icons.info_outline_rounded),
+                  title: 'Versi Aplikasi',
+                  trailing: Text('v1.0.0', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.logout_rounded, color: Colors.red, size: 20),
-              label: const Text('Keluar dari Akun', style: TextStyle(color: Colors.red)),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Colors.red),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              onPressed: _handleLogout,
-            ),
-          ),
+          LogoutButton(onPressed: _handleLogout),
         ],
       ),
     );

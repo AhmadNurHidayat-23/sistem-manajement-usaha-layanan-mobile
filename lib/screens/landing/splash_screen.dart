@@ -4,6 +4,10 @@ import '../../core/utils/session_manager.dart';
 import 'landing_screen.dart';
 import '../pelanggan/dashboard/dashboard_pelanggan_screen.dart';
 import '../karyawan/dashboard/dashboard_karyawan_screen.dart';
+import 'package:flutter/services.dart';
+import '../../core/theme/app_tokens.dart';
+import '../../widgets/brand_panel.dart';
+import '../../widgets/brand_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -25,6 +29,14 @@ class _SplashScreenState extends State<SplashScreen> {
     });
   }
 
+  Route<void> _fadeTo(Widget page) {
+    return PageRouteBuilder<void>(
+      pageBuilder: (_, __, ___) => page,
+      transitionDuration: const Duration(milliseconds: 450),
+      transitionsBuilder: (_, animation, __, child) => FadeTransition(opacity: animation, child: child),
+    );
+  }
+
   Future<void> _checkSession() async {
     // Tampilkan splash selama sekitar 1.8 detik setelah frame pertama selesai ditampilkan
     await Future.delayed(const Duration(milliseconds: 1800));
@@ -36,12 +48,12 @@ class _SplashScreenState extends State<SplashScreen> {
       final role = SessionManager.getRole();
       if (role == 'customer') {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const DashboardPelangganScreen()),
+          _fadeTo(const DashboardPelangganScreen()),
         );
         return;
       } else if (role == 'employee') {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const DashboardKaryawanScreen()),
+          _fadeTo(const DashboardKaryawanScreen()),
         );
         return;
       } else {
@@ -53,66 +65,77 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LandingScreen()),
+      _fadeTo(const LandingScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primaryNavy,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x1A000000),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.primaryNavy,
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(gradient: AppGradients.brand),
+          child: Stack(
+            children: [
+              const Positioned(right: -120, top: -110, child: BrandRing(size: 340, alpha: 0.045)),
+              const Positioned(left: -140, bottom: -120, child: BrandRing(size: 360, alpha: 0.035)),
+              SafeArea(
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, t, child) => Opacity(
+                      opacity: t,
+                      child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        BrandMark(size: 124, elevated: true),
+                        SizedBox(height: 32),
+                        Text(
+                          'SIMAUL',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 38,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 4,
+                            height: 1.1,
+                          ),
+                        ),
+                        SizedBox(height: 10),
+                        Text(
+                          'Service Management Application',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.softBlue, fontSize: 14, letterSpacing: 0.2),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
-              child: const Icon(
-                Icons.car_repair_rounded,
-                size: 64,
-                color: AppColors.primaryNavy,
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 64,
+                child: Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'SIMAUL',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2.0,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Service Management Application',
-              style: TextStyle(
-                color: AppColors.softBlue,
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            const SizedBox(height: 48),
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

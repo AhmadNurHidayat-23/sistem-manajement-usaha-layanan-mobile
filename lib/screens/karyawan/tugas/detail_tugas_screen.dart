@@ -5,6 +5,8 @@ import '../../../core/utils/business_name_formatter.dart';
 import '../../../models/employee_task_model.dart';
 import '../../../services/api_service.dart';
 import '../../../widgets/status_badge.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
 
 class DetailTugasScreen extends StatefulWidget {
   final EmployeeTaskModel task;
@@ -50,12 +52,12 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
 
     if (res.success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Status tugas berhasil diperbarui'), backgroundColor: Colors.green),
+        const SnackBar(content: Text('Status tugas berhasil diperbarui'), backgroundColor: AppColors.success),
       );
       Navigator.pop(context, true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(res.message), backgroundColor: Colors.red),
+        SnackBar(content: Text(res.message), backgroundColor: AppColors.error),
       );
     }
   }
@@ -63,86 +65,84 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
   @override
   Widget build(BuildContext context) {
     final durationText = _task.durationFormatted ?? _task.serviceDuration;
+    final action = _buildAction();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detail Tugas'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadTaskDetail),
+          IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _loadTaskDetail),
+          const SizedBox(width: 8),
         ],
       ),
+      bottomNavigationBar: action == null ? null : BottomActionBar(child: action),
       body: RefreshIndicator(
         onRefresh: _loadTaskDetail,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Status Saat Ini', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      StatusBadge(status: _task.status, label: _task.statusLabel),
-                    ],
-                  ),
+              AppCard(
+                child: Row(
+                  children: [
+                    IconTile(icon: businessIcon(_task.branchName), size: 54),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _task.serviceName,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          StatusBadge(status: _task.status, label: _task.statusLabel),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Informasi Pekerjaan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 12),
-                      _buildRow('Pelanggan', _task.customerName),
-                      if (_task.customerPhone != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Nomor Telepon', _task.customerPhone!),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CardTitle('Informasi Pekerjaan'),
+                    const SizedBox(height: 4),
+                    DetailList(
+                      rows: [
+                        DetailRow(label: 'Pelanggan', value: _task.customerName),
+                        if (_task.customerPhone != null)
+                          DetailRow(label: 'Nomor Telepon', value: _task.customerPhone!),
+                        if (durationText != null && durationText.isNotEmpty)
+                          DetailRow(label: 'Durasi', value: durationText),
+                        DetailRow(label: 'Tanggal', value: _task.bookingDate),
+                        if (_task.bookingTime != null) DetailRow(label: 'Jam Jadwal', value: _task.bookingTime!),
+                        if (_task.branchName != null)
+                          DetailRow(label: 'Cabang', value: BusinessNameFormatter.format(_task.branchName)),
                       ],
-                      const Divider(height: 20),
-                      _buildRow('Layanan', _task.serviceName),
-                      if (durationText != null && durationText.isNotEmpty) ...[
-                        const Divider(height: 20),
-                        _buildRow('Durasi', durationText),
-                      ],
-                      const Divider(height: 20),
-                      _buildRow('Tanggal', _task.bookingDate),
-                      if (_task.bookingTime != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Jam Jadwal', _task.bookingTime!),
-                      ],
-                      if (_task.branchName != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Cabang', BusinessNameFormatter.format(_task.branchName)),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               if (_task.notes != null && _task.notes!.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Catatan Pelanggan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        Text(_task.notes!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                      ],
-                    ),
+                FormSection(
+                  title: 'Catatan Pelanggan',
+                  child: Text(
+                    _task.notes!,
+                    style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textSecondary),
                   ),
                 ),
               ],
-              const SizedBox(height: 24),
-              _buildActionButtons(),
             ],
           ),
         ),
@@ -150,41 +150,21 @@ class _DetailTugasScreenState extends State<DetailTugasScreen> {
     );
   }
 
-  Widget _buildRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons() {
-    if (_isUpdating) return const Center(child: CircularProgressIndicator());
-
+  Widget? _buildAction() {
     if (_task.status == 'confirmed') {
       return ElevatedButton.icon(
-        icon: const Icon(Icons.play_arrow),
-        label: const Text('Mulai Kerjakan'),
-        onPressed: () => _updateStatus('in_progress'),
+        icon: _isUpdating ? const ButtonLoader() : const Icon(Icons.play_arrow_rounded),
+        label: const Text('Mulai'),
+        onPressed: _isUpdating ? null : () => _updateStatus('in_progress'),
       );
     } else if (_task.status == 'in_progress') {
       return ElevatedButton.icon(
-        icon: const Icon(Icons.check),
-        label: const Text('Selesaikan Pekerjaan'),
-        style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-        onPressed: () => _updateStatus('completed'),
+        icon: _isUpdating ? const ButtonLoader() : const Icon(Icons.check_rounded),
+        label: const Text('Selesai'),
+        style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
+        onPressed: _isUpdating ? null : () => _updateStatus('completed'),
       );
     }
-    return const SizedBox.shrink();
+    return null;
   }
 }

@@ -1,66 +1,77 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/user_model.dart';
+import '../../../../widgets/brand_panel.dart';
 
 class WelcomeLoyaltyCard extends StatelessWidget {
   final UserModel? user;
+  final VoidCallback? onTap;
 
-  const WelcomeLoyaltyCard({super.key, required this.user});
+  const WelcomeLoyaltyCard({super.key, required this.user, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryNavy, AppColors.accentBlue],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
+    final name = user?.name ?? 'Pelanggan';
+
+    return BrandPanel(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Selamat Datang,', style: TextStyle(color: AppColors.softBlue, fontSize: 13)),
-                  const SizedBox(height: 4),
-                  Text(
-                    user?.name ?? 'Pelanggan',
-                    style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
+              BrandAvatar(initial: name.isNotEmpty ? name[0].toUpperCase() : 'P'),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.stars_rounded, color: Colors.amber, size: 18),
-                    const SizedBox(width: 6),
+                    const Text('Selamat Datang,', style: TextStyle(color: AppColors.softBlue, fontSize: 13)),
+                    const SizedBox(height: 2),
                     Text(
-                      '${user?.points ?? 0} Poin',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
                     ),
                   ],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 24),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(Icons.stars_rounded, color: Colors.amber, size: 30),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${user?.points ?? 0} Poin',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+              ),
+              if (onTap != null) const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+            ],
+          ),
           const SizedBox(height: 16),
-          const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 12),
+          Divider(color: Colors.white.withValues(alpha: 0.16)),
+          const SizedBox(height: 14),
           const Text(
             'Layanan perawatan kendaraan, laundry, dan servis terbaik di SIMAUL.',
-            style: TextStyle(color: AppColors.softBlue, fontSize: 12),
+            style: TextStyle(color: AppColors.softBlue, fontSize: 12, height: 1.45),
           ),
         ],
       ),

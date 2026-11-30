@@ -14,6 +14,9 @@ import 'profil_pelanggan_screen.dart';
 import 'promo_screen.dart';
 import 'widgets/branch_card.dart';
 import 'widgets/welcome_loyalty_card.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
+import '../../../widgets/brand_logo.dart';
 
 class DashboardPelangganScreen extends StatefulWidget {
   const DashboardPelangganScreen({super.key});
@@ -64,87 +67,83 @@ class _DashboardPelangganScreenState extends State<DashboardPelangganScreen> {
       onRefresh: _loadDashboardData,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkWell(
+            WelcomeLoyaltyCard(
+              user: _user,
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembershipScreen())),
-              child: WelcomeLoyaltyCard(user: _user),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionBtn(
-                    title: 'Buat Booking',
-                    subtitle: 'Janji Temu',
-                    icon: Icons.calendar_month_rounded,
-                    color: AppColors.primary,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BuatBookingScreen())),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildActionBtn(
-                    title: 'Drop-off Pesanan',
-                    subtitle: 'Laundry & Cuci',
-                    icon: Icons.local_laundry_service_rounded,
-                    color: AppColors.accent,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BuatPesananScreen())),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionBtn(
-                    title: 'Promo & Diskon',
-                    subtitle: 'Kupon Spesial',
-                    icon: Icons.local_offer_rounded,
-                    color: Colors.orange.shade800,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoScreen())),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildActionBtn(
-                    title: 'Membership & Poin',
-                    subtitle: 'Loyalty Rewards',
-                    icon: Icons.card_membership_rounded,
-                    color: Colors.indigo.shade800,
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembershipScreen())),
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Layanan Usaha Tersedia',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildActionBtn(
+                      title: 'Buat Booking',
+                      subtitle: 'Janji Temu',
+                      icon: Icons.calendar_month_rounded,
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BuatBookingScreen())),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildActionBtn(
+                      title: 'Drop-off Pesanan',
+                      subtitle: 'Laundry & Cuci',
+                      icon: Icons.local_laundry_service_rounded,
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BuatPesananScreen())),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildActionBtn(
+                      title: 'Promo & Diskon',
+                      subtitle: 'Kupon Spesial',
+                      icon: Icons.local_offer_rounded,
+                      color: AppColors.warning,
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PromoScreen())),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildActionBtn(
+                      title: 'Membership & Poin',
+                      subtitle: 'Loyalty Rewards',
+                      icon: Icons.card_membership_rounded,
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MembershipScreen())),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            const SectionTitle('Layanan Usaha Tersedia'),
+            const SizedBox(height: 14),
             if (_isLoading)
               const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
             else if (_errorMessage != null)
-              Center(
-                child: Column(
-                  children: [
-                    Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
-                    TextButton(onPressed: _loadDashboardData, child: const Text('Coba Lagi')),
-                  ],
-                ),
-              )
+              AppCard(child: ErrorState(message: _errorMessage!, onRetry: _loadDashboardData))
             else if (_branches.isEmpty)
-              const Center(child: Text('Tidak ada cabang tersedia.'))
+              const AppCard(
+                child: EmptyState(icon: Icons.storefront_rounded, title: 'Tidak ada cabang tersedia.'),
+              )
             else
               ListView.separated(
                 shrinkWrap: true,
+                padding: EdgeInsets.zero,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: _branches.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (_, index) => BranchCard(branch: _branches[index]),
               ),
           ],
@@ -157,32 +156,29 @@ class _DashboardPelangganScreenState extends State<DashboardPelangganScreen> {
     required String title,
     required String subtitle,
     required IconData icon,
-    required Color color,
     required VoidCallback onTap,
+    Color color = AppColors.primaryNavy,
   }) {
-    return InkWell(
+    return AppCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: color.withAlpha(25), shape: BoxShape.circle),
-              child: Icon(icon, color: color, size: 24),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconTile(icon: icon, color: color, size: 46),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+              letterSpacing: -0.1,
+              color: AppColors.textPrimary,
             ),
-            const SizedBox(height: 8),
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            const SizedBox(height: 2),
-            Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-          ],
-        ),
+          ),
+          const SizedBox(height: 3),
+          Text(subtitle, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+        ],
       ),
     );
   }
@@ -199,11 +195,22 @@ class _DashboardPelangganScreenState extends State<DashboardPelangganScreen> {
     final titles = ['SIMAUL', 'Katalog Layanan', 'Pesanan & Booking', 'Profil Pelanggan'];
 
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_currentIndex])),
+      appBar: AppBar(
+        titleSpacing: 20,
+        title: Row(
+          children: [
+            if (_currentIndex == 0) ...[
+              const BrandMark(size: 38),
+              const SizedBox(width: 10),
+            ],
+            Flexible(child: Text(titles[_currentIndex], overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      ),
       body: pages[_currentIndex],
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppNavBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+        onSelected: (idx) => setState(() => _currentIndex = idx),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Beranda'),
           NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Layanan'),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
 
 class PaymentStatusCard extends StatelessWidget {
   final String paymentStatus;
@@ -25,72 +27,60 @@ class PaymentStatusCard extends StatelessWidget {
     final currencyFormatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final isPaid = paymentStatus == 'paid' || paymentStatus == 'settlement';
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              const Text(
-                'Status Pembayaran',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isPaid ? const Color(0xFFDCFCE7) : const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  paymentStatusLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: isPaid ? const Color(0xFF16A34A) : const Color(0xFFD97706),
-                  ),
-                ),
+              const CardTitle('Status Pembayaran'),
+              AppPill(
+                label: paymentStatusLabel,
+                icon: isPaid ? Icons.check_circle_rounded : Icons.access_time_rounded,
+                color: AppColors.textPrimary,
+                background: isPaid ? AppColors.successLight : AppColors.warningLight,
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
+          const Text('Total Tagihan', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+          const SizedBox(height: 2),
+          Text(
+            currencyFormatter.format(totalAmount),
+            style: const TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.7,
+              color: AppColors.primaryNavy,
+            ),
+          ),
           if (discountAmount > 0) ...[
+            const SizedBox(height: 10),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Diskon Promo', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                Text('-${currencyFormatter.format(discountAmount)}', style: const TextStyle(fontSize: 13, color: Colors.green)),
+                const Icon(Icons.local_offer_rounded, size: 16, color: AppColors.success),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text('Diskon Promo', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                ),
+                Text(
+                  '-${currencyFormatter.format(discountAmount)}',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success),
+                ),
               ],
             ),
-            const SizedBox(height: 6),
           ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Total Tagihan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-              Text(
-                currencyFormatter.format(totalAmount),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primary),
-              ),
-            ],
-          ),
           if (!isPaid && onPay != null) ...[
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: isInitiating ? null : onPay,
-                icon: isInitiating
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.qr_code_2, size: 20),
-                label: const Text('Bayar Sekarang (QRIS)'),
-              ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: isInitiating ? null : onPay,
+              icon: isInitiating ? const ButtonLoader() : const Icon(Icons.qr_code_2_rounded, size: 22),
+              label: const Text('Bayar'),
             ),
           ],
         ],

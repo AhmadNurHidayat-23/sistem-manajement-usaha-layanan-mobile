@@ -5,6 +5,10 @@ import '../../../core/constants/app_colors.dart';
 import '../../../models/payment_model.dart';
 import '../../../services/api_service.dart';
 import 'widgets/payment_timer_badge.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../widgets/app_elements.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/brand_panel.dart';
 
 class PembayaranQrisScreen extends StatefulWidget {
   final int paymentId;
@@ -126,15 +130,18 @@ class _PembayaranQrisScreenState extends State<PembayaranQrisScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 28),
-            SizedBox(width: 8),
-            Text('Pembayaran Berhasil!'),
-          ],
+        icon: const Center(
+          child: IconTile(
+            icon: Icons.check_rounded,
+            color: AppColors.success,
+            background: AppColors.successLight,
+            size: 64,
+          ),
         ),
+        title: const Text('Pembayaran Berhasil!', textAlign: TextAlign.center),
         content: const Text(
           'Pembayaran QRIS telah kami terima dan diverifikasi. Status pesanan Anda kini telah diperbarui.',
+          textAlign: TextAlign.center,
         ),
         actions: [
           ElevatedButton(
@@ -142,7 +149,7 @@ class _PembayaranQrisScreenState extends State<PembayaranQrisScreen> {
               Navigator.pop(ctx);
               Navigator.pop(context, true);
             },
-            child: const Text('Lihat Pesanan'),
+            child: const Text('Lihat'),
           ),
         ],
       ),
@@ -160,7 +167,7 @@ class _PembayaranQrisScreenState extends State<PembayaranQrisScreen> {
       _showSuccessModal();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(response.message), backgroundColor: Colors.red),
+        SnackBar(content: Text(response.message), backgroundColor: AppColors.error),
       );
     }
   }
@@ -177,60 +184,58 @@ class _PembayaranQrisScreenState extends State<PembayaranQrisScreen> {
   Widget _buildBody() {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, size: 48, color: Colors.red),
-              const SizedBox(height: 12),
-              Text(_errorMessage!, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              ElevatedButton(onPressed: _loadPaymentDetail, child: const Text('Coba Lagi')),
-            ],
-          ),
-        ),
-      );
+      return ScrollableCenter(child: ErrorState(message: _errorMessage!, onRetry: _loadPaymentDetail));
     }
 
     final p = _payment!;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
+          BrandPanel(
             child: Column(
               children: [
-                const Text('Total Pembayaran', style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const Text('Total Pembayaran', style: TextStyle(color: AppColors.softBlue, fontSize: 13)),
                 const SizedBox(height: 4),
-                Text(
-                  p.amountFormatted,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.primary),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    p.amountFormatted,
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
                 if (p.transactionCode != null) ...[
-                  const SizedBox(height: 4),
-                  Text('Kode: ${p.transactionCode}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Kode: ${p.transactionCode}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.softBlue, fontSize: 12),
+                  ),
                 ],
-                const SizedBox(height: 12),
-                PaymentTimerBadge(status: p.status, statusLabel: p.statusLabel, expiredAt: p.expiredAt),
-                const SizedBox(height: 20),
-                const Divider(),
                 const SizedBox(height: 16),
+                PaymentTimerBadge(status: p.status, statusLabel: p.statusLabel, expiredAt: p.expiredAt),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          AppCard(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
                 if (p.qrUrl != null && p.qrUrl!.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFCBD5E1)),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      border: Border.all(color: AppColors.softBlue, width: 3),
                     ),
                     child: Image.network(
                       p.qrUrl!,
@@ -240,36 +245,35 @@ class _PembayaranQrisScreenState extends State<PembayaranQrisScreen> {
                       errorBuilder: (_, __, ___) => const SizedBox(
                         width: 220,
                         height: 220,
-                        child: Center(child: Text('Gagal memuat QR')),
+                        child: Center(
+                          child: Text('Gagal memuat QR', style: TextStyle(color: AppColors.textSecondary)),
+                        ),
                       ),
                     ),
                   )
                 else
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Text('QR Code tidak tersedia', style: TextStyle(color: Colors.red)),
-                  ),
-                const SizedBox(height: 16),
+                  const InlineNotice.error(message: 'QR Code tidak tersedia'),
+                const SizedBox(height: 20),
                 const Text(
                   'Scan QRIS menggunakan GoPay, OVO, Dana, BCA, atau aplikasi m-Banking Anda.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           if (!p.isPaid)
             OutlinedButton.icon(
               onPressed: _isSimulating ? null : _simulatePayment,
               icon: _isSimulating
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.flash_on, color: Colors.orange, size: 20),
-              label: const Text('Simulasi Bayar Berhasil (Sandbox)'),
+                  ? const ButtonLoader(color: AppColors.primaryNavy)
+                  : const Icon(Icons.flash_on_rounded, color: AppColors.warning, size: 20),
+              label: const Text('Simulasi Bayar'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.orange.shade800,
-                side: BorderSide(color: Colors.orange.shade300),
-                minimumSize: const Size.fromHeight(48),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                side: BorderSide(color: AppColors.warning.withValues(alpha: 0.5)),
               ),
             ),
         ],

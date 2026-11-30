@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/session_manager.dart';
@@ -48,14 +48,14 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Konfigurasi URL Server', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+      title: const Text('Konfigurasi URL Server'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
             'Sesuaikan host backend Laravel SIMAUL:',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -68,7 +68,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
               ActionChip(
                 label: const Text('Emulator (10.0.2.2:8000)', style: TextStyle(fontSize: 11)),
@@ -89,6 +89,7 @@ class _ServerConfigDialogState extends State<ServerConfigDialog> {
         ),
         ElevatedButton(
           onPressed: _save,
+          style: ElevatedButton.styleFrom(minimumSize: const Size(96, 46)),
           child: const Text('Simpan'),
         ),
       ],

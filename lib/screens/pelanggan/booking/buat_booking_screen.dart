@@ -8,6 +8,8 @@ import 'widgets/booking_promo_selector.dart';
 import 'widgets/booking_schedule_picker.dart';
 import 'widgets/booking_service_dropdown.dart';
 import 'widgets/booking_summary_card.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../widgets/app_elements.dart';
 
 class BuatBookingScreen extends StatefulWidget {
   final int? initialBranchId;
@@ -88,8 +90,7 @@ class _BuatBookingScreenState extends State<BuatBookingScreen> {
     if (!mounted) return;
     List<ServiceModel> loaded = [];
     if (res.success && res.data is List) {
-      loaded = (res.data as List)
-          .map((e) => ServiceModel.fromJson(e as Map<String, dynamic>))
+      loaded = ServiceModel.listFromJson(res.data as List)
           .where((s) => s.serviceType != 'drop_off' && !s.isWeightBased)
           .toList();
     }
@@ -131,13 +132,21 @@ class _BuatBookingScreenState extends State<BuatBookingScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Row(children: [Icon(Icons.check_circle, color: Colors.green), SizedBox(width: 8), Text('Booking Berhasil')]),
-          content: Text('Booking ${_selectedService!.name} tanggal $dateStr jam $timeStr berhasil dibuat.'),
+          icon: const Center(
+            child: IconTile(
+              icon: Icons.check_rounded,
+              color: AppColors.success,
+              background: AppColors.successLight,
+              size: 64,
+            ),
+          ),
+          title: const Text('Booking Berhasil', textAlign: TextAlign.center),
+          content: Text('Booking ${_selectedService!.name} tanggal $dateStr jam $timeStr berhasil dibuat.', textAlign: TextAlign.center),
           actions: [ElevatedButton(onPressed: () { Navigator.pop(ctx); Navigator.pop(context, true); }, child: const Text('OK'))],
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message), backgroundColor: AppColors.error));
     }
   }
 
@@ -148,81 +157,94 @@ class _BuatBookingScreenState extends State<BuatBookingScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Buat Booking Janji Temu')),
+      bottomNavigationBar: _isLoadingBranches
+          ? null
+          : BottomActionBar(
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _submitBooking,
+                child: _isSubmitting ? const ButtonLoader() : const Text('Kirim'),
+              ),
+            ),
       body: _isLoadingBranches
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('1. Pilih Unit Usaha', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<int>(
-                      initialValue: _selectedBranchId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Pilih Usaha'),
-                      items: _branches
-                          .map((b) => DropdownMenuItem(
-                                value: b.id,
-                                child: Text(
-                                  b.displayName,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null && val != _selectedBranchId) {
-                          setState(() => _selectedBranchId = val);
-                          _loadBranchServices(val);
-                        }
-                      },
+                    FormSection(
+                      title: '1. Pilih Unit Usaha',
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _selectedBranchId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(labelText: 'Pilih Usaha'),
+                        items: _branches
+                            .map((b) => DropdownMenuItem(
+                                  value: b.id,
+                                  child: Text(
+                                    b.displayName,
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null && val != _selectedBranchId) {
+                            setState(() => _selectedBranchId = val);
+                            _loadBranchServices(val);
+                          }
+                        },
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text('2. Pilih Layanan Cabang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    BookingServiceDropdown(
-                      isLoading: _isLoadingServices,
-                      services: _services,
-                      selectedService: _selectedService,
-                      onChanged: (val) => setState(() => _selectedService = val),
+                    const SizedBox(height: 14),
+                    FormSection(
+                      title: '2. Pilih Layanan Cabang',
+                      child: BookingServiceDropdown(
+                        isLoading: _isLoadingServices,
+                        services: _services,
+                        selectedService: _selectedService,
+                        onChanged: (val) => setState(() => _selectedService = val),
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text('3. Jadwal Waktu', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    BookingSchedulePicker(
-                      dateText: dateStr,
-                      timeText: timeStr,
-                      onPickDate: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: _selectedDate,
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime.now().add(const Duration(days: 30)),
-                        );
-                        if (picked != null) setState(() => _selectedDate = picked);
-                      },
-                      onPickTime: () async {
-                        final picked = await showTimePicker(context: context, initialTime: _selectedTime);
-                        if (picked != null) setState(() => _selectedTime = picked);
-                      },
+                    const SizedBox(height: 14),
+                    FormSection(
+                      title: '3. Jadwal Waktu',
+                      child: BookingSchedulePicker(
+                        dateText: dateStr,
+                        timeText: timeStr,
+                        onPickDate: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedDate,
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime.now().add(const Duration(days: 30)),
+                          );
+                          if (picked != null) setState(() => _selectedDate = picked);
+                        },
+                        onPickTime: () async {
+                          final picked = await showTimePicker(context: context, initialTime: _selectedTime);
+                          if (picked != null) setState(() => _selectedTime = picked);
+                        },
+                      ),
                     ),
-                    const SizedBox(height: 16),
-                    BookingPromoSelector(promos: _promos, selectedPromo: _selectedPromo, onChanged: (v) => setState(() => _selectedPromo = v)),
-                    const Text('Catatan Tambahan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    TextField(controller: _notesController, maxLines: 2, decoration: const InputDecoration(hintText: 'Keluhan / instruksi khusus')),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
+                    BookingPromoSelector(
+                      promos: _promos,
+                      selectedPromo: _selectedPromo,
+                      onChanged: (v) => setState(() => _selectedPromo = v),
+                    ),
+                    FormSection(
+                      title: 'Catatan Tambahan',
+                      child: TextField(
+                        controller: _notesController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(hintText: 'Keluhan / instruksi khusus'),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     BookingSummaryCard(service: _selectedService, dateFormatted: dateStr, timeFormatted: timeStr),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitBooking,
-                      child: _isSubmitting
-                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text('Kirim Booking Sekarang'),
-                    ),
                   ],
                 ),
               ),

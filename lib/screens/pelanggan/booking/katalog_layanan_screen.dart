@@ -10,6 +10,7 @@ import 'buat_booking_screen.dart';
 import '../pesanan/buat_pesanan_screen.dart';
 import 'detail_layanan_screen.dart';
 import 'widgets/service_item_card.dart';
+import '../../../widgets/app_elements.dart';
 
 class KatalogLayananScreen extends StatefulWidget {
   final bool showAppBar;
@@ -24,6 +25,7 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
   List<ServiceModel> _services = [];
   List<BranchModel> _branches = [];
   int? _selectedBranchId;
+  int _requestId = 0;
   bool _isLoading = true;
   String? _errorMessage;
 
@@ -55,18 +57,22 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
       _errorMessage = null;
     });
 
+    final keyword = _searchController.text.trim();
+    final params = <String, String>{
+      if (_selectedBranchId != null) 'branch_id': '$_selectedBranchId',
+      if (keyword.isNotEmpty) 'q': keyword,
+    };
     String url = ApiEndpoints.services;
-    final params = <String>[];
-    if (_selectedBranchId != null) params.add('branch_id=');
-    if (_searchController.text.trim().isNotEmpty) params.add('q=');
-    if (params.isNotEmpty) url += '?';
+    if (params.isNotEmpty) url += '?${Uri(queryParameters: params).query}';
 
+    // Abaikan respons lama bila filter sudah diganti sebelum respons tiba.
+    final requestId = ++_requestId;
     final res = await ApiService.get(url);
-    if (!mounted) return;
+    if (!mounted || requestId != _requestId) return;
 
     if (res.success && res.data is List) {
       setState(() {
-        _services = (res.data as List).map((e) => ServiceModel.fromJson(e as Map<String, dynamic>)).toList();
+        _services = ServiceModel.listFromJson(res.data as List);
         _isLoading = false;
       });
     } else {
@@ -82,17 +88,11 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Row(
-            children: [
-              Icon(Icons.lock_outline, color: AppColors.primaryNavy, size: 22),
-              SizedBox(width: 8),
-              Text('Perlu Masuk Akun', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            ],
-          ),
+          icon: const Center(child: IconTile(icon: Icons.lock_outline_rounded, size: 64)),
+          title: const Text('Perlu Masuk Akun', textAlign: TextAlign.center),
           content: Text(
             'Untuk memesan atau reservasi layanan "${s.name}", silakan masuk ke akun SIMAUL terlebih dahulu.',
-            style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            textAlign: TextAlign.center,
           ),
           actions: [
             TextButton(
@@ -100,6 +100,7 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
               child: const Text('Batal'),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(minimumSize: const Size(64, 46)),
               onPressed: () {
                 Navigator.pop(ctx);
                 Navigator.push(
@@ -107,7 +108,7 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
                   MaterialPageRoute(builder: (_) => const LoginScreen()),
                 );
               },
-              child: const Text('Masuk Sekarang'),
+              child: const Text('Masuk'),
             ),
           ],
         ),
@@ -126,93 +127,65 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
   Widget build(BuildContext context) {
     final content = Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          color: Colors.white,
-          child: Column(
-            children: [
-              TextField(
-                controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: 'Cari layanan...',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            _loadServices();
-                          },
-                        )
-                      : null,
-                ),
-                onSubmitted: (_) => _loadServices(),
-              ),
-              const SizedBox(height: 8),
-              if (_branches.isNotEmpty)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Semua Cabang', style: TextStyle(fontSize: 12)),
-                        selected: _selectedBranchId == null,
-                        onSelected: (_) {
-                          setState(() => _selectedBranchId = null);
-                          _loadServices();
-                        },
-                      ),
-                      const SizedBox(width: 6),
-                      ..._branches.map((b) => Padding(
-                            padding: const EdgeInsets.only(right: 6.0),
-                            child: ChoiceChip(
-                              label: Text(b.displayName, style: const TextStyle(fontSize: 12)),
-                              selected: _selectedBranchId == b.id,
-                              onSelected: (val) {
-                                setState(() => _selectedBranchId = val ? b.id : null);
-                                _loadServices();
-                              },
-                            ),
-                          )),
-                    ],
-                  ),
-                ),
-            ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: TextField(
+            controller: _searchController,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Cari layanan...',
+              fillColor: AppColors.surface,
+              prefixIcon: const Icon(Icons.search_rounded, size: 22),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear_rounded, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        _loadServices();
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _loadServices(),
           ),
         ),
-        const Divider(height: 1, color: AppColors.border),
+        if (_branches.isNotEmpty)
+          SizedBox(
+            width: double.infinity,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('Semua Cabang'),
+                    selected: _selectedBranchId == null,
+                    onSelected: (_) {
+                      setState(() => _selectedBranchId = null);
+                      _loadServices();
+                    },
+                  ),
+                  ..._branches.map((b) => Padding(
+                        padding: const EdgeInsets.only(left: 8),
+                        child: ChoiceChip(
+                          label: Text(b.displayName),
+                          selected: _selectedBranchId == b.id,
+                          onSelected: (val) {
+                            setState(() => _selectedBranchId = val ? b.id : null);
+                            _loadServices();
+                          },
+                        ),
+                      )),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 4),
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadServices,
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _errorMessage != null
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(_errorMessage!),
-                            ElevatedButton(onPressed: _loadServices, child: const Text('Coba Lagi')),
-                          ],
-                        ),
-                      )
-                    : _services.isEmpty
-                        ? const Center(child: Text('Tidak ada layanan yang sesuai.'))
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            itemCount: _services.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 12),
-                            itemBuilder: (_, index) => ServiceItemCard(
-                              service: _services[index],
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DetailLayananScreen(service: _services[index]),
-                                ),
-                              ),
-                              onBookTap: () => _onBookService(_services[index]),
-                            ),
-                          ),
+            child: _buildList(),
           ),
         ),
       ],
@@ -228,5 +201,35 @@ class _KatalogLayananScreenState extends State<KatalogLayananScreen> {
     }
 
     return content;
+  }
+
+  Widget _buildList() {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+
+    if (_errorMessage != null) {
+      return ScrollableCenter(child: ErrorState(message: _errorMessage!, onRetry: _loadServices));
+    }
+
+    if (_services.isEmpty) {
+      return const ScrollableCenter(
+        child: EmptyState(icon: Icons.search_off_rounded, title: 'Tidak ada layanan yang sesuai.'),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      itemCount: _services.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 16),
+      itemBuilder: (_, index) => ServiceItemCard(
+        service: _services[index],
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DetailLayananScreen(service: _services[index]),
+          ),
+        ),
+        onBookTap: () => _onBookService(_services[index]),
+      ),
+    );
   }
 }

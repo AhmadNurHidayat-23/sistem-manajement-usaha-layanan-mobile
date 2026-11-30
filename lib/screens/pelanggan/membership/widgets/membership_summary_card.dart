@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/membership_model.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
+import '../../../../widgets/brand_panel.dart';
 
 class MembershipSummaryCard extends StatelessWidget {
   final MembershipModel? membership;
@@ -16,146 +19,106 @@ class MembershipSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (membership == null) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
-        ),
-        child: Column(
-          children: [
-            const Icon(Icons.card_membership, size: 48, color: AppColors.primary),
-            const SizedBox(height: 12),
-            const Text(
-              'Belum Terdaftar Member',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Daftar member sekarang untuk mengumpulkan poin loyalty di setiap transaksi.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: isRegistering ? null : onRegister,
-                child: isRegistering
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : const Text('Daftar Member Gratis'),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    if (membership == null) return _buildUnregistered();
 
     final m = membership!;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withAlpha(50),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return BrandPanel(
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(40),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.stars, color: Colors.amber, size: 20),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'SIMAUL MEMBER',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: m.isActive ? Colors.green.shade600 : Colors.grey,
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              const Icon(Icons.stars_rounded, color: Colors.amber, size: 24),
+              const SizedBox(width: 10),
+              const Expanded(
                 child: Text(
-                  m.isActive ? 'Aktif' : m.status,
-                  style: const TextStyle(
+                  'SIMAUL MEMBER',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.6,
+                    fontSize: 14,
                   ),
                 ),
+              ),
+              const SizedBox(width: 10),
+              AppPill(
+                label: m.isActive ? 'Aktif' : m.status,
+                icon: m.isActive ? Icons.check_circle_rounded : null,
+                color: m.isActive ? AppColors.textPrimary : AppColors.textSecondary,
+                background: m.isActive ? AppColors.successLight : AppColors.borderSubtle,
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          const Text(
-            'TOTAL POIN LOYALTY',
-            style: TextStyle(color: AppColors.softBlue, fontSize: 12, letterSpacing: 1.0),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 36),
+          const Text('Total Poin Loyalty', style: TextStyle(color: AppColors.softBlue, fontSize: 13)),
+          const SizedBox(height: 2),
           Text(
             '${m.points} Pts',
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
+              fontSize: 40,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1,
+              height: 1.2,
             ),
           ),
-          const SizedBox(height: 16),
-          const Divider(color: Colors.white24),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 28),
+          Divider(color: Colors.white.withValues(alpha: 0.16)),
+          const SizedBox(height: 14),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 16,
+            runSpacing: 4,
             children: [
               Text(
                 'Kode: ${m.memberCode}',
-                style: const TextStyle(
-                  color: AppColors.softBlue,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
               ),
               if (m.joinedAt.isNotEmpty)
                 Text(
                   'Sejak: ${m.joinedAt}',
-                  style: const TextStyle(color: AppColors.softBlue, fontSize: 12),
+                  style: const TextStyle(color: AppColors.softBlue, fontSize: 13),
                 ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnregistered() {
+    return AppCard(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Center(child: IconTile(icon: Icons.card_membership_rounded, size: 72)),
+          const SizedBox(height: 18),
+          const Text(
+            'Belum Terdaftar Member',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Daftar member sekarang untuk mengumpulkan poin loyalty di setiap transaksi.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 22),
+          ElevatedButton(
+            onPressed: isRegistering ? null : onRegister,
+            child: isRegistering ? const ButtonLoader() : const Text('Daftar'),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class PaymentTimerBadge extends StatelessWidget {
   final String status;
@@ -21,44 +22,46 @@ class PaymentTimerBadge extends StatelessWidget {
       case 'paid':
       case 'settlement':
       case 'capture':
-        bg = const Color(0xFFDCFCE7);
-        fg = const Color(0xFF16A34A);
+        bg = AppColors.successLight;
+        fg = AppColors.success;
         break;
       case 'expire':
       case 'expired':
-        bg = const Color(0xFFFEE2E2);
-        fg = const Color(0xFFDC2626);
+        bg = AppColors.errorLight;
+        fg = AppColors.error;
         break;
       case 'cancel':
       case 'deny':
-        bg = const Color(0xFFF3F4F6);
-        fg = const Color(0xFF6B7280);
+        bg = AppColors.borderSubtle;
+        fg = AppColors.textSecondary;
         break;
       default:
-        bg = const Color(0xFFFEF3C7);
-        fg = const Color(0xFFD97706);
+        bg = AppColors.warningLight;
+        fg = AppColors.warning;
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             status.toLowerCase() == 'paid' || status.toLowerCase() == 'settlement'
-                ? Icons.check_circle
+                ? Icons.check_circle_rounded
                 : Icons.access_time_rounded,
-            size: 16,
+            size: 18,
             color: fg,
           ),
-          const SizedBox(width: 6),
-          Text(
-            statusLabel,
-            style: TextStyle(color: fg, fontWeight: FontWeight.bold, fontSize: 13),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              statusLabel,
+              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w700, fontSize: 13),
+            ),
           ),
         ],
       ),

@@ -7,6 +7,8 @@ import '../../../services/api_service.dart';
 import '../booking/widgets/booking_promo_selector.dart';
 import 'widgets/drop_off_pickup_tile.dart';
 import 'widgets/order_pricing_info_card.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../widgets/app_elements.dart';
 
 class BuatPesananScreen extends StatefulWidget {
   final int? initialBranchId;
@@ -86,8 +88,7 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
     if (!mounted) return;
     List<ServiceModel> loaded = [];
     if (res.success && res.data is List) {
-      loaded = (res.data as List)
-          .map((e) => ServiceModel.fromJson(e as Map<String, dynamic>))
+      loaded = ServiceModel.listFromJson(res.data as List)
           .where((s) => s.serviceType == 'drop_off' || s.isWeightBased)
           .toList();
     }
@@ -126,13 +127,21 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          title: const Row(children: [Icon(Icons.check_circle, color: Colors.green), SizedBox(width: 8), Text('Pesanan Dibuat')]),
-          content: Text('Pesanan ${_selectedService!.name} berhasil dibuat. Silakan serahkan barang Anda ke cabang pilihan.'),
+          icon: const Center(
+            child: IconTile(
+              icon: Icons.check_rounded,
+              color: AppColors.success,
+              background: AppColors.successLight,
+              size: 64,
+            ),
+          ),
+          title: const Text('Pesanan Dibuat', textAlign: TextAlign.center),
+          content: Text('Pesanan ${_selectedService!.name} berhasil dibuat. Silakan serahkan barang Anda ke cabang pilihan.', textAlign: TextAlign.center),
           actions: [ElevatedButton(onPressed: () { Navigator.pop(ctx); Navigator.pop(context, true); }, child: const Text('OK'))],
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message), backgroundColor: AppColors.error));
     }
   }
 
@@ -140,88 +149,108 @@ class _BuatPesananScreenState extends State<BuatPesananScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Buat Pesanan Drop-off')),
+      bottomNavigationBar: _isLoadingBranches
+          ? null
+          : BottomActionBar(
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _submitOrder,
+                child: _isSubmitting ? const ButtonLoader() : const Text('Kirim'),
+              ),
+            ),
       body: _isLoadingBranches
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('1. Pilih Unit Usaha Drop-off', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    DropdownButtonFormField<int>(
-                      initialValue: _selectedBranchId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Pilih Usaha'),
-                      items: _branches
-                          .map((b) => DropdownMenuItem(
-                                value: b.id,
-                                child: Text(
-                                  b.displayName,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null && val != _selectedBranchId) {
-                          setState(() => _selectedBranchId = val);
-                          _loadBranchServices(val);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('2. Pilih Layanan', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    if (_isLoadingServices)
-                      const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
-                    else if (_services.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: Colors.amber.shade100, borderRadius: BorderRadius.circular(8)),
-                        child: const Text('Tidak ada layanan drop-off pada cabang ini.', style: TextStyle(fontSize: 12, color: Colors.orange)),
-                      )
-                    else
-                      DropdownButtonFormField<ServiceModel>(
-                        initialValue: _selectedService,
+                    FormSection(
+                      title: '1. Pilih Unit Usaha Drop-off',
+                      child: DropdownButtonFormField<int>(
+                        initialValue: _selectedBranchId,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Pilih Layanan'),
-                        items: _services
-                            .map((s) => DropdownMenuItem(
-                                  value: s,
+                        decoration: const InputDecoration(labelText: 'Pilih Usaha'),
+                        items: _branches
+                            .map((b) => DropdownMenuItem(
+                                  value: b.id,
                                   child: Text(
-                                    '${s.name} (${_currency.format(s.price)}/${s.unit})',
+                                    b.displayName,
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
                                   ),
                                 ))
                             .toList(),
-                        onChanged: (val) => setState(() => _selectedService = val),
+                        onChanged: (val) {
+                          if (val != null && val != _selectedBranchId) {
+                            setState(() => _selectedBranchId = val);
+                            _loadBranchServices(val);
+                          }
+                        },
                       ),
-                    const SizedBox(height: 12),
-                    if (_selectedService != null) ...[
-                      OrderPricingInfoCard(service: _selectedService!),
-                      const SizedBox(height: 16),
-                    ],
-                    BookingPromoSelector(promos: _promos, selectedPromo: _selectedPromo, onChanged: (v) => setState(() => _selectedPromo = v)),
+                    ),
+                    const SizedBox(height: 14),
+                    FormSection(
+                      title: '2. Pilih Layanan',
+                      child: _buildServicePicker(),
+                    ),
+                    const SizedBox(height: 14),
+                    BookingPromoSelector(
+                      step: 3,
+                      promos: _promos,
+                      selectedPromo: _selectedPromo,
+                      onChanged: (v) => setState(() => _selectedPromo = v),
+                    ),
                     DropOffPickupTile(value: _pickupOption, onChanged: (v) => setState(() => _pickupOption = v)),
-                    const SizedBox(height: 16),
-                    const Text('Catatan & Instruksi Khusus', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                    const SizedBox(height: 8),
-                    TextField(controller: _notesController, maxLines: 2, decoration: const InputDecoration(hintText: 'Misal: tolong pisahkan baju putih')),
-                    const SizedBox(height: 24),
-                    ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitOrder,
-                      child: _isSubmitting
-                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Text('Kirim Pesanan Drop-off'),
+                    const SizedBox(height: 14),
+                    FormSection(
+                      title: 'Catatan & Instruksi Khusus',
+                      child: TextField(
+                        controller: _notesController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(hintText: 'Misal: tolong pisahkan baju putih'),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _buildServicePicker() {
+    if (_isLoadingServices) {
+      return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
+    }
+    if (_services.isEmpty) {
+      return const InlineNotice(message: 'Tidak ada layanan drop-off pada cabang ini.');
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<ServiceModel>(
+          initialValue: _selectedService,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Pilih Layanan'),
+          items: _services
+              .map((s) => DropdownMenuItem(
+                    value: s,
+                    child: Text(
+                      '${s.name} (${_currency.format(s.price)}/${s.unit})',
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ))
+              .toList(),
+          onChanged: (val) => setState(() => _selectedService = val),
+        ),
+        if (_selectedService != null) ...[
+          const SizedBox(height: 16),
+          OrderPricingInfoCard(service: _selectedService!),
+        ],
+      ],
     );
   }
 }

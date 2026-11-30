@@ -1,6 +1,7 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../core/constants/api_endpoints.dart';
 import '../core/constants/app_colors.dart';
+import '../core/theme/app_tokens.dart';
 
 class ServiceImage extends StatelessWidget {
   final String? imageUrl;
@@ -25,7 +26,7 @@ class ServiceImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final normalized = ApiEndpoints.normalizeImageUrl(imageUrl);
-    final radius = borderRadius ?? BorderRadius.circular(8);
+    final radius = borderRadius ?? BorderRadius.circular(AppRadius.md);
 
     Widget defaultFallback() {
       return errorWidget ??
@@ -33,15 +34,14 @@ class ServiceImage extends StatelessWidget {
             width: width,
             height: height,
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.softBlue,
               borderRadius: radius,
-              border: Border.all(color: AppColors.border),
             ),
             child: const Center(
               child: Icon(
                 Icons.image_outlined,
-                color: AppColors.textSecondary,
-                size: 24,
+                color: AppColors.primaryNavy,
+                size: 26,
               ),
             ),
           );

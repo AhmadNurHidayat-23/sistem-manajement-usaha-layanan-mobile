@@ -20,19 +20,19 @@ void main() {
 
     // Menampilkan Landing Page
     expect(find.text('Layanan Perawatan & Servis Terpadu'), findsOneWidget);
-    expect(find.text('Masuk ke Akun'), findsOneWidget);
-    expect(find.text('Jelajahi Katalog Layanan'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.text('Katalog'), findsOneWidget);
   });
 
   testWidgets('Test 2: Dari Landing Page klik Masuk -> Tampil Login dengan form kosong', (WidgetTester tester) async {
     await tester.pumpWidget(const SimaulMobileApp());
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
-    await tester.tap(find.text('Masuk ke Akun'));
+    await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
 
     expect(find.text('Masuk ke SIMAUL'), findsOneWidget);
-    expect(find.text('Masuk Sekarang'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
     // Form email awal harus kosong (tidak otomatis isi akun)
     expect(find.text('pelanggan@simaul.com'), findsNothing);
   });
@@ -84,7 +84,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     expect(find.text('Layanan Perawatan & Servis Terpadu'), findsOneWidget);
-    expect(find.text('Masuk ke Akun'), findsOneWidget);
+    expect(find.text('Masuk'), findsOneWidget);
   });
 
   testWidgets('Test 5: Splash Screen bertahan sekitar 1.8 detik sebelum navigasi ke Dashboard Karyawan', (WidgetTester tester) async {

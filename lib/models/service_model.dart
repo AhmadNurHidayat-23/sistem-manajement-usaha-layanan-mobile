@@ -51,6 +51,19 @@ class ServiceModel {
   List<String> get normalizedImages =>
       images.map((img) => ApiEndpoints.normalizeImageUrl(img) ?? img).toList();
 
+  /// Parsing daftar layanan dan membuang entri kembar (cabang, nama, harga,
+  /// satuan, dan tipe sama). Entri dengan id terkecil yang dipertahankan.
+  static List<ServiceModel> listFromJson(List<dynamic> json) {
+    final unique = <(int?, String, double, String, String?), ServiceModel>{};
+    for (final item in json) {
+      final s = ServiceModel.fromJson(item as Map<String, dynamic>);
+      final key = (s.branchId, s.name.trim().toLowerCase(), s.price, s.unit, s.serviceType);
+      final existing = unique[key];
+      if (existing == null || s.id < existing.id) unique[key] = s;
+    }
+    return unique.values.toList();
+  }
+
   factory ServiceModel.fromJson(Map<String, dynamic> json) {
     final unitStr = json['unit']?.toString() ?? 'sesi';
     final weightBased = json['is_weight_based'] == true ||

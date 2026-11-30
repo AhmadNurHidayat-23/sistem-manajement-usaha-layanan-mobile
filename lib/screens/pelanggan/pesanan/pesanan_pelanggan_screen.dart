@@ -5,6 +5,8 @@ import '../../../models/booking_model.dart';
 import '../../../services/api_service.dart';
 import 'detail_pesanan_screen.dart';
 import 'widgets/booking_order_card.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../widgets/app_elements.dart';
 
 class PesananPelangganScreen extends StatefulWidget {
   const PesananPelangganScreen({super.key});
@@ -64,44 +66,26 @@ class _PesananPelangganScreenState extends State<PesananPelangganScreen> with Si
   Widget _buildList(List<BookingModel> list, String emptyMsg) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     if (_errorMessage != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_errorMessage!),
-            const SizedBox(height: 8),
-            ElevatedButton(onPressed: _loadData, child: const Text('Coba Lagi')),
-          ],
-        ),
-      );
-    }
-    if (list.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.receipt_long_outlined, size: 48, color: AppColors.textMuted),
-            const SizedBox(height: 8),
-            Text(emptyMsg, style: const TextStyle(color: AppColors.textSecondary)),
-          ],
-        ),
-      );
+      return ScrollableCenter(child: ErrorState(message: _errorMessage!, onRetry: _loadData));
     }
 
     return RefreshIndicator(
       onRefresh: _loadData,
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: list.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final item = list[index];
-          return BookingOrderCard(
-            item: item,
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPesananScreen(item: item))),
-          );
-        },
-      ),
+      child: list.isEmpty
+          ? ScrollableCenter(child: EmptyState(icon: Icons.receipt_long_outlined, title: emptyMsg))
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              itemCount: list.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 14),
+              itemBuilder: (context, index) {
+                final item = list[index];
+                return BookingOrderCard(
+                  item: item,
+                  onTap: () =>
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPesananScreen(item: item))),
+                );
+              },
+            ),
     );
   }
 
@@ -110,15 +94,29 @@ class _PesananPelangganScreenState extends State<PesananPelangganScreen> with Si
     return Column(
       children: [
         Container(
-          color: Colors.white,
+          margin: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: AppColors.softBlue,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
           child: TabBar(
             controller: _tabController,
-            labelColor: AppColors.primaryNavy,
-            unselectedLabelColor: AppColors.textSecondary,
-            indicatorColor: AppColors.primaryNavy,
+            labelColor: Colors.white,
+            unselectedLabelColor: AppColors.primaryNavy,
+            labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            unselectedLabelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            indicatorSize: TabBarIndicatorSize.tab,
+            dividerColor: Colors.transparent,
+            splashBorderRadius: BorderRadius.circular(AppRadius.sm),
+            indicator: BoxDecoration(
+              color: AppColors.primaryNavy,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
             tabs: const [
-              Tab(text: 'Booking Layanan'),
-              Tab(text: 'Pesanan Drop-off'),
+              Tab(height: 42, text: 'Booking Layanan'),
+              Tab(height: 42, text: 'Pesanan Drop-off'),
             ],
           ),
         ),

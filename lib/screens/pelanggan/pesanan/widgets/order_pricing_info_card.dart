@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/service_model.dart';
 import '../../../../widgets/service_image.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../widgets/app_elements.dart';
 
 class OrderPricingInfoCard extends StatelessWidget {
   final ServiceModel service;
@@ -12,66 +14,53 @@ class OrderPricingInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+    final hasDuration = service.durationFormatted != null && service.durationFormatted!.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: service.isWeightBased ? AppColors.softBlue : Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: service.isWeightBased ? AppColors.accentBlue.withValues(alpha: 0.3) : AppColors.border,
-        ),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              ServiceImage(
-                imageUrl: service.primaryImageUrl,
-                width: 52,
-                height: 52,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              const SizedBox(width: 12),
+              ServiceImage(imageUrl: service.primaryImageUrl, width: 60, height: 60),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       service.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textPrimary),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       service.isWeightBased
                           ? 'Tarif: ${currency.format(service.price)} / ${service.unit}'
                           : '${currency.format(service.price)} / ${service.unit}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryNavy),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primaryNavy),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
           if (service.isWeightBased) ...[
+            const SizedBox(height: 12),
             const Text(
               'Berat akan ditimbang oleh petugas saat barang diterima di cabang. Total akhir menunggu hasil penimbangan.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: 12, height: 1.45, color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 8),
           ],
-          if (service.durationFormatted != null && service.durationFormatted!.isNotEmpty) ...[
-            Row(
-              children: [
-                const Icon(Icons.schedule, size: 14, color: AppColors.primaryNavy),
-                const SizedBox(width: 6),
-                Text(
-                  'Estimasi Pengerjaan: ${service.durationFormatted}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryNavy),
-                ),
-              ],
+          if (hasDuration) ...[
+            const SizedBox(height: 12),
+            AppPill(
+              label: 'Estimasi Pengerjaan: ${service.durationFormatted}',
+              icon: Icons.schedule_rounded,
             ),
           ],
         ],

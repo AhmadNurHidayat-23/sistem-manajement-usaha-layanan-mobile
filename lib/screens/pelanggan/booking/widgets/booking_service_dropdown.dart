@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../models/service_model.dart';
+import '../../../../widgets/app_elements.dart';
 
 class BookingServiceDropdown extends StatelessWidget {
   final bool isLoading;
@@ -25,11 +26,7 @@ class BookingServiceDropdown extends StatelessWidget {
       return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
     }
     if (services.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppColors.warningLight, borderRadius: BorderRadius.circular(8)),
-        child: const Text('Tidak ada layanan booking pada cabang ini.', style: TextStyle(fontSize: 12, color: AppColors.warning)),
-      );
+      return const InlineNotice(message: 'Tidak ada layanan booking pada cabang ini.');
     }
 
     return Column(
@@ -52,10 +49,10 @@ class BookingServiceDropdown extends StatelessWidget {
           onChanged: onChanged,
         ),
         if (selectedService != null && selectedService!.durationFormatted != null) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Text(
             'Durasi: ${selectedService!.durationFormatted!}',
-            style: const TextStyle(fontSize: 12, color: AppColors.primaryNavy, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 13, color: AppColors.primaryNavy, fontWeight: FontWeight.w600),
           ),
         ],
       ],

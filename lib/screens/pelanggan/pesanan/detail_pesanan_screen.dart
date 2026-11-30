@@ -7,6 +7,9 @@ import '../../../models/booking_model.dart';
 import '../../../services/api_service.dart';
 import 'pembayaran_qris_screen.dart';
 import 'widgets/payment_status_card.dart';
+import '../../../widgets/app_card.dart';
+import '../../../widgets/app_elements.dart';
+import '../../../widgets/status_badge.dart';
 
 class DetailPesananScreen extends StatefulWidget {
   final BookingModel item;
@@ -83,7 +86,7 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
       if (success == true) _loadDetail();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(res.message), backgroundColor: Colors.red),
+        SnackBar(content: Text(res.message), backgroundColor: AppColors.error),
       );
     }
   }
@@ -105,14 +108,15 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
               ),
             )
           else
-            IconButton(icon: const Icon(Icons.refresh), onPressed: _loadDetail),
+            IconButton(icon: const Icon(Icons.refresh_rounded), onPressed: _loadDetail),
+          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadDetail,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -125,56 +129,60 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
                 onPay: _item.canPay ? _handlePayment : null,
               ),
               const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Informasi Pekerjaan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 12),
-                      _buildRow('Status', _item.statusLabel, isBold: true),
-                      const Divider(height: 20),
-                      _buildRow('Layanan', _item.serviceName),
-                      const Divider(height: 20),
-                      _buildRow('Cabang', BusinessNameFormatter.format(_item.branchName)),
-                      if (_item.durationFormatted != null && _item.durationFormatted!.isNotEmpty) ...[
-                        const Divider(height: 20),
-                        _buildRow('Estimasi Durasi', _item.durationFormatted!),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        IconTile(icon: businessIcon(_item.branchName), size: 50),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _item.serviceName,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.2,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              StatusBadge(status: _item.status, label: _item.statusLabel),
+                            ],
+                          ),
+                        ),
                       ],
-                      const Divider(height: 20),
-                      _buildRow('Tanggal', _item.date),
-                      if (_item.time != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Jadwal / Estimasi', _item.time!),
+                    ),
+                    const SizedBox(height: 20),
+                    const CardTitle('Informasi Pekerjaan'),
+                    const SizedBox(height: 4),
+                    DetailList(
+                      rows: [
+                        DetailRow(label: 'Cabang', value: BusinessNameFormatter.format(_item.branchName)),
+                        if (_item.durationFormatted != null && _item.durationFormatted!.isNotEmpty)
+                          DetailRow(label: 'Estimasi Durasi', value: _item.durationFormatted!),
+                        DetailRow(label: 'Tanggal', value: _item.date),
+                        if (_item.time != null) DetailRow(label: 'Jadwal / Estimasi', value: _item.time!),
+                        if (_item.employeeName != null) DetailRow(label: 'Petugas', value: _item.employeeName!),
+                        if (_item.quantity != null)
+                          DetailRow(label: 'Estimasi Jumlah', value: '${_item.quantity} ${_item.unit ?? ''}'),
+                        DetailRow(label: 'Harga Layanan', value: currencyFormatter.format(_item.price)),
                       ],
-                      if (_item.employeeName != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Petugas', _item.employeeName!),
-                      ],
-                      if (_item.quantity != null) ...[
-                        const Divider(height: 20),
-                        _buildRow('Estimasi Jumlah', '${_item.quantity} ${_item.unit ?? ''}'),
-                      ],
-                      const Divider(height: 20),
-                      _buildRow('Harga Layanan', currencyFormatter.format(_item.price)),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               if (_item.notes != null && _item.notes!.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Catatan', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        Text(_item.notes!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                      ],
-                    ),
+                FormSection(
+                  title: 'Catatan',
+                  child: Text(
+                    _item.notes!,
+                    style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.textSecondary),
                   ),
                 ),
               ],
@@ -182,28 +190,6 @@ class _DetailPesananScreenState extends State<DetailPesananScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildRow(String label, String value, {bool isBold = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
-              color: isBold ? AppColors.primary : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

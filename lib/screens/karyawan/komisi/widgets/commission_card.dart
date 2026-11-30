@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
 
 class CommissionCard extends StatelessWidget {
   final Map<String, dynamic>? performance;
@@ -15,73 +17,45 @@ class CommissionCard extends StatelessWidget {
     final attendanceRaw = performance?['attendance_rate'];
     final attendanceVal = (attendanceRaw is num) ? attendanceRaw.toDouble() : 100.0;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primaryNavy, Color(0xFF1E3A8A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryNavy.withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.monetization_on_outlined, color: Colors.amber, size: 20),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Estimasi Komisi & Performa',
-                    style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Hadir ${attendanceVal.toStringAsFixed(0)}%',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-                ),
-              ),
+              IconTile(icon: Icons.monetization_on_outlined),
+              SizedBox(width: 12),
+              Expanded(child: CardTitle('Estimasi Komisi & Performa')),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           const Text(
             'Total Estimasi Komisi Diterima',
-            style: TextStyle(color: AppColors.softBlue, fontSize: 11),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             currency.format(commissionVal),
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              color: AppColors.primaryNavy,
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.7,
             ),
+          ),
+          const SizedBox(height: 18),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: (attendanceVal / 100).clamp(0.0, 1.0),
+              minHeight: 8,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Hadir ${attendanceVal.toStringAsFixed(0)}%',
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
           ),
         ],
       ),

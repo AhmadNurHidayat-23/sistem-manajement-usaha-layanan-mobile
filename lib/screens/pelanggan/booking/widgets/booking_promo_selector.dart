@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
+import '../../../../widgets/app_elements.dart';
 
 class BookingPromoSelector extends StatelessWidget {
   final List<Map<String, dynamic>> promos;
   final Map<String, dynamic>? selectedPromo;
   final ValueChanged<Map<String, dynamic>?> onChanged;
+  final int step;
 
   const BookingPromoSelector({
     super.key,
     required this.promos,
     required this.selectedPromo,
     required this.onChanged,
+    this.step = 4,
   });
 
   @override
   Widget build(BuildContext context) {
     if (promos.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('4. Promo Tersedia (Opsional)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<Map<String, dynamic>?>(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FormSection(
+        title: '$step. Promo Tersedia (Opsional)',
+        child: DropdownButtonFormField<Map<String, dynamic>?>(
           initialValue: selectedPromo,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Gunakan Promo'),
@@ -38,8 +40,7 @@ class BookingPromoSelector extends StatelessWidget {
           ],
           onChanged: onChanged,
         ),
-        const SizedBox(height: 16),
-      ],
+      ),
     );
   }
 }

@@ -4,6 +4,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/business_name_formatter.dart';
 import '../../../../models/service_model.dart';
 import '../../../../widgets/service_image.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
 
 class ServiceItemCard extends StatelessWidget {
   final ServiceModel service;
@@ -21,120 +23,108 @@ class ServiceItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final currencyFormatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: ServiceImage(
-                imageUrl: service.primaryImageUrl,
-                fit: BoxFit.cover,
-                borderRadius: BorderRadius.zero,
-              ),
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: ServiceImage(
+              imageUrl: service.primaryImageUrl,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              borderRadius: BorderRadius.zero,
             ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          service.name,
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            currencyFormatter.format(service.price),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryNavy),
-                          ),
-                          if (service.unit.isNotEmpty)
-                            Text(
-                              '/ ',
-                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                            ),
-                        ],
-                      ),
-                    ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  service.name,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                    color: AppColors.textPrimary,
                   ),
-                  if (service.description != null && service.description!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      service.description!,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      if (service.durationFormatted != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.softBlue,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.schedule, size: 12, color: AppColors.primaryNavy),
-                              const SizedBox(width: 4),
-                              Text(
-                                service.durationFormatted!,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryNavy),
-                              ),
-                            ],
-                          ),
-                        ),
-                      if (service.branchName != null) ...[
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.background,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Text(
-                              BusinessNameFormatter.format(service.branchName),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
-                            ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(width: 8),
-                      if (onBookTap != null)
-                        ElevatedButton(
-                          onPressed: onBookTap,
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                          ),
-                          child: Text(service.serviceType == 'drop_off' ? 'Drop-off' : 'Booking'),
-                        ),
-                    ],
+                ),
+                if (service.description != null && service.description!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    service.description!,
+                    style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.textSecondary),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
-              ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (service.durationFormatted != null)
+                      AppPill(label: service.durationFormatted!, icon: Icons.schedule_rounded),
+                    if (service.branchName != null)
+                      AppPill(
+                        label: BusinessNameFormatter.format(service.branchName),
+                        color: AppColors.textSecondary,
+                        background: AppColors.borderSubtle,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const Divider(color: AppColors.borderSubtle),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: currencyFormatter.format(service.price),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
+                            color: AppColors.primaryNavy,
+                          ),
+                          children: [
+                            if (service.unit.isNotEmpty)
+                              TextSpan(
+                                text: ' / ${service.unit}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 0,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (onBookTap != null) ...[
+                      const SizedBox(width: 12),
+                      ElevatedButton(
+                        onPressed: onBookTap,
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(64, 42),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                        child: Text(service.serviceType == 'drop_off' ? 'Drop-off' : 'Booking'),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

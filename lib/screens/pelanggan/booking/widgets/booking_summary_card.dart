@@ -4,6 +4,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/business_name_formatter.dart';
 import '../../../../models/service_model.dart';
 import '../../../../widgets/service_image.dart';
+import '../../../../widgets/app_card.dart';
+import '../../../../widgets/app_elements.dart';
 
 class BookingSummaryCard extends StatelessWidget {
   final ServiceModel? service;
@@ -23,81 +25,58 @@ class BookingSummaryCard extends StatelessWidget {
 
     if (service == null) return const SizedBox.shrink();
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Ringkasan Janji Temu', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                ServiceImage(
-                  imageUrl: service!.primaryImageUrl,
-                  width: 52,
-                  height: 52,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(service!.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                      if (service!.branchName != null)
-                        Text(
-                          BusinessNameFormatter.format(service!.branchName),
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            if (service!.durationFormatted != null && service!.durationFormatted!.isNotEmpty) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Estimasi Durasi', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  Flexible(
-                    child: Text(
-                      service!.durationFormatted!,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primaryNavy),
-                      textAlign: TextAlign.end,
-                    ),
-                  ),
-                ],
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const CardTitle('Ringkasan Janji Temu'),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              ServiceImage(
+                imageUrl: service!.primaryImageUrl,
+                width: 60,
+                height: 60,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      service!.name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    if (service!.branchName != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        BusinessNameFormatter.format(service!.branchName),
+                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Jadwal', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                Flexible(
-                  child: Text(
-                    '$dateFormatted • $timeFormatted',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Total Biaya Layanan', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                Text(
-                  currency.format(service!.price),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryNavy),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+          DetailList(
+            rows: [
+              if (service!.durationFormatted != null && service!.durationFormatted!.isNotEmpty)
+                DetailRow(label: 'Estimasi Durasi', value: service!.durationFormatted!),
+              DetailRow(label: 'Jadwal', value: '$dateFormatted • $timeFormatted'),
+              DetailRow(
+                label: 'Total Biaya Layanan',
+                value: currency.format(service!.price),
+                emphasize: true,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
